@@ -59,9 +59,9 @@
   .drop input { width: 90px; padding: 1px 4px; }
 
   /* section editor */
-  /* work cards mirror the site's CSS-columns layout: images fill top→bottom in col 1, then col 2, … */
-  .work-cards { columns: 3; column-gap: 8px; }
-  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: grab; break-inside: avoid; margin-bottom: 8px; }
+  /* work cards use a row-major grid matching the site's grid-template-columns layout */
+  .work-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: grab; }
   .card.dragging { opacity: .35; }
   .card.over { outline: 2px solid var(--accent); }
   .card .th { aspect-ratio: 4/5; background: var(--line); }
@@ -347,7 +347,7 @@ function renderEditor() {
           </div>
         </div>`).join('')}`;
   } else if (sec === 'work') {
-    $('#editor').innerHTML = `<p class="hint">Drag to reorder. Layout matches the site: images fill each column top-to-bottom. The first 3 load first. Click a name to rename.</p>
+    $('#editor').innerHTML = `<p class="hint">Drag to reorder left-to-right, top-to-bottom — same order as the site. The first 3 load first. Click a name to rename.</p>
       <div class="work-cards">${l.map((src, i) => `
         <div class="card" draggable="true" data-i="${i}">
           <div class="th"><img src="${thumb(src)}"></div>

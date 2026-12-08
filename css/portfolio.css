@@ -92,13 +92,13 @@ section {
 /* ---- Work — masonry stills ------------------------------------------------ */
 
 .work-grid {
-    columns: 5;
-    column-gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
 }
 
 .work-grid figure {
-    break-inside: avoid;
-    margin: 0 0 6px;
+    margin: 0;
     cursor: zoom-in;
     overflow: hidden;
     position: relative;
@@ -322,18 +322,17 @@ footer {
 
 @media (max-width: 1000px) {
     .video-grid { grid-template-columns: repeat(2, 1fr); }
-    .work-grid { columns: 4; }
+    .work-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (max-width: 700px) {
     .nav__links { gap: 16px; }
-    .work-grid { columns: 2; }
+    .work-grid { grid-template-columns: repeat(2, 1fr); }
     .film-grid { grid-template-columns: 1fr; }
     .contact-wrap { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
     .video-grid { grid-template-columns: repeat(2, 1fr); }
-    .work-grid { columns: 2; column-gap: 4px; }
-    .work-grid figure { margin-bottom: 4px; }
+    .work-grid { grid-template-columns: repeat(2, 1fr); gap: 4px; }
 }
