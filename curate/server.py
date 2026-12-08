@@ -58,6 +58,8 @@ def load_all():
 
 
 SITE_JS = os.path.join(ROOT, "data", "site.js")
+SMALL_PX = 800   # grid thumbnails served from small/
+FULL_PX  = 2000  # max pixels for newly uploaded images
 
 
 def write_site_js():
@@ -146,6 +148,22 @@ def rename(src, dst):
     return dst
 
 
+# ------------------------------------------------------------------ resize helpers
+def shrink(path, max_px):
+    """Resize an image in-place so its longest edge ≤ max_px."""
+    subprocess.run(["sips", "-Z", str(max_px), path], capture_output=True)
+
+
+def small_copy(src):
+    """Return the absolute path of the 800px copy under small/, creating it if needed."""
+    full = safe_rel(src)
+    out = os.path.join(ROOT, "small", src)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(full):
+        subprocess.run(["sips", "-Z", str(SMALL_PX), full, "--out", out], capture_output=True)
+    return out
+
+
 # ------------------------------------------------------------------ publish
 def publish(state, message, push):
     state = {"work": [s for s in state.get("work", []) if s],
@@ -161,9 +179,10 @@ def publish(state, message, push):
     for n in SECTIONS:
         save(n, state[n])
     write_site_js()
+    smalls = [os.path.relpath(small_copy(s), ROOT) for s in state["work"]]
 
     tracked = set(git("ls-files").splitlines())
-    paths = [f"data/{n}.json" for n in SECTIONS] + ["data/site.js"] + sorted(set(srcs(state)))
+    paths = [f"data/{n}.json" for n in SECTIONS] + ["data/site.js"] + sorted(set(srcs(state))) + smalls
     paths += sorted(p for p in renamed_from if p in tracked)  # stages the old name's removal
     git("add", "-A", "--", *paths)
     staged = git("diff", "--cached", "--name-status", "--", *paths)
@@ -282,6 +301,8 @@ class Handler(SimpleHTTPRequestHandler):
                         f.write(data)
                 else:
                     return self.send_json({"error": f"{name}: not an image"}, 400)
+                if not dest.lower().endswith(".gif"):
+                    shrink(dest, FULL_PX)
                 return self.send_json({"src": os.path.relpath(dest, ROOT)})
             if u.path == "/api/publish":
                 b = self.read_json()
